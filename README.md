@@ -1,27 +1,27 @@
-# Project Title
+# AutoBots - CARLA Autonomous Vehicle Simulator
 
-> One-line description of what your project does
+Project goal is to have a developed simulation inside CARLA with a vehicle with fully attached LiDAR and cameras. The end product will be able to demonstrate autonomous driving under a large number of simulations. 
 
 ## Team
 
 | Name | GitHub | Email |
 |------|--------|-------|
-| Name 1 | [@username](https://github.com/username) | name@sjsu.edu |
+| Timothy Fan | [@timfan705](https://github.com/timfan705) | timothy.fan@sjsu.edu |
 | Name 2 | [@username](https://github.com/username) | name@sjsu.edu |
 | Name 3 | [@username](https://github.com/username) | name@sjsu.edu |
 | Name 4 | [@username](https://github.com/username) | name@sjsu.edu |
 
-**Advisor:** [Advisor Name]
+**Advisor:** [Wencen Wu]
 
 ---
 
 ## Problem Statement
 
-[2-3 sentences describing the problem you're solving and why it matters]
+Autonomous vehicle testing is expensive, time consuming, and risky, especially when testing situations involve pedestrians, cyclists, and unexpected obstacles. This project will use CARLA to develop a simulated autonomous vehicle with cameras and LiDAR that can identify different object classes and respond appropriately by stopping, braking, yielding, following, or avoiding them
 
 ## Solution
 
-[2-3 sentences describing your solution approach]
+This project simulates an autonomous vehicle which interacts with objects in its surroundings based on their nature, as opposed to simply identifying whether or not the object is present. The car makes use of a front camera and LiDAR sensors to detect objects on the road. Every object detected by the car is classified, and assigned a distance, and a decision layer decides how the car should respond according to each classification type. We test our system using different scenarios.
 
 ### Key Features
 
