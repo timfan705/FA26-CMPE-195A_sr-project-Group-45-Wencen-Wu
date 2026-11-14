@@ -57,6 +57,9 @@ try:
 
     clock = pygame.time.Clock()
 
+    # Store the latest camera frame
+    latest_frame = {"data": None}
+
     # Camera callback: receive sensor data
     def process_image(image):
         latest_frame["data"] = (
