@@ -193,3 +193,9 @@ results/cache/
 
 # Large generated datasets
 datasets/raw/
+
+# ===========================
+# CARLA Sensor Test Outputs
+# ===========================
+tests/results/
+results/
