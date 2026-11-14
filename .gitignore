@@ -161,3 +161,35 @@ docker-data/
 # Project Specific
 # ===========================
 # Add project-specific ignores below
+
+# ===========================
+# CARLA Project Specific
+# ===========================
+
+# Python virtual environments
+venv312/
+
+# CARLA simulator installations (if accidentally placed in repo)
+CARLA_0.9.16/
+CarlaUE4/
+CarlaSimulator/
+
+# CARLA logs and recordings
+*.log
+*.mp4
+*.avi
+*.bag
+*.rec
+
+# Temporary simulation output
+results/temp/
+results/cache/
+
+# Machine learning model weights
+*.pt
+*.pth
+*.onnx
+*.weights
+
+# Large generated datasets
+datasets/raw/
