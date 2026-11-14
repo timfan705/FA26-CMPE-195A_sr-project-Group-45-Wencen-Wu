@@ -1,7 +1,8 @@
 
 import carla
 import time
-from pathlib import Path
+import pygame
+import numpy as np
 
 # Connect to CARLA
 client = carla.Client("localhost", 2000)
@@ -10,17 +11,12 @@ client.set_timeout(10.0)
 world = client.get_world()
 blueprints = world.get_blueprint_library()
 
-# Output directory
-output_dir = Path("results/camera")
-output_dir.mkdir(parents=True, exist_ok=True)
-
 vehicle = None
 camera = None
 
 try:
     # Spawn vehicle
     vehicle_bp = blueprints.filter("vehicle.*")[0]
-    vehicle = None
 
     for spawn_point in world.get_map().get_spawn_points():
         vehicle = world.try_spawn_actor(vehicle_bp, spawn_point)
@@ -38,7 +34,6 @@ try:
     camera_bp.set_attribute("image_size_x", "800")
     camera_bp.set_attribute("image_size_y", "600")
     camera_bp.set_attribute("fov", "90")
-    camera_bp.set_attribute("sensor_tick", "0.2")
 
     # Attach camera to vehicle
     camera_transform = carla.Transform(
@@ -52,17 +47,87 @@ try:
     )
 
     print("Camera attached successfully!")
-    print("Capturing images for 15 seconds...")
 
-    # Receive and save camera images
+    # initialize Pygame display
+
+    pygame.init()
+
+    screen = pygame.display.set_mode((800, 600))
+    pygame.display.set_caption("CARLA - Vehicle RGB Camera")
+
+    clock = pygame.time.Clock()
+
+    # Camera callback: receive sensor data
     def process_image(image):
-        filename = output_dir / f"{image.frame:06d}.png"
-        image.save_to_disk(str(filename))
-        print(f"Saved image: {filename}")
+        latest_frame["data"] = (
+            image.raw_data,
+            image.width,
+            image.height
+        )
 
     camera.listen(process_image)
 
-    time.sleep(15)
+
+    # camera view to follow vehicle with spectator
+
+    spectator = world.get_spectator()
+
+    running = True
+
+    while running:
+
+        # Handle Pygame events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+        # Update spectator position
+        transform = vehicle.get_transform()
+        forward = transform.get_forward_vector()
+        location = transform.location
+
+        spectator_location = carla.Location(
+            x=location.x - forward.x * 8,
+            y=location.y - forward.y * 8,
+            z=location.z + 4
+        )
+
+        spectator_rotation = carla.Rotation(
+            pitch=-15,
+            yaw=transform.rotation.yaw
+        )
+
+        spectator.set_transform(
+            carla.Transform(
+                spectator_location,
+                spectator_rotation
+            )
+        )
+    
+    # seperate view to display rgb cam feed
+
+    frame = latest_frame["data"]
+
+    if frame is not None:
+        raw_data, width, height = frame
+
+        image = np.frombuffer( raw_data, dtype=np.uint8)
+
+        image = image.reshape((height, width, 4))
+
+        # Convert BGRA to RGB
+        rgb_image = image[:, :, :3][:, :, ::-1]
+
+        # Convert NumPy array to Pygame surface
+        surface = pygame.surfarray.make_surface(
+            np.transpose(rgb_image, (1, 0, 2))
+        )
+
+        screen.blit(surface, (0, 0))
+        pygame.display.flip()
+
+    clock.tick(60)
+
 
 finally:
     # Clean up
@@ -72,5 +137,7 @@ finally:
 
     if vehicle:
         vehicle.destroy()
+    
+    pygame.quit()
 
-    print("Camera test completed.")
+    print("Dual-view test terminated.")
