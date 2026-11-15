@@ -167,7 +167,15 @@ docker-data/
 # ===========================
 
 # Python virtual environments
+venv/
 venv312/
+.venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
 
 # CARLA simulator installations (if accidentally placed in repo)
 CARLA_0.9.16/
