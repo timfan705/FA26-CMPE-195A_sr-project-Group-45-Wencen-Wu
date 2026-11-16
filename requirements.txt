@@ -1,0 +1,8 @@
+carla==0.9.16
+ultralytics
+torch
+numpy
+open3d
+pandas
+matplotlib
+pytest
