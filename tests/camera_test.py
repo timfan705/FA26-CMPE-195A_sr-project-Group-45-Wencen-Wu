@@ -16,7 +16,7 @@ camera = None
 
 try:
     # Spawn vehicle
-    vehicle_bp = blueprints.filter("vehicle.*")[0]
+    vehicle_bp = blueprints.find("vehicle.tesla.model3")
 
     for spawn_point in world.get_map().get_spawn_points():
         vehicle = world.try_spawn_actor(vehicle_bp, spawn_point)
