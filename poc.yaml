@@ -1,0 +1,59 @@
+
+# ==========================================
+# Proof of Concept - Initial CARLA Setup
+# ==========================================
+
+project:
+  name: "Class-Aware Object Response"
+  simulator: "CARLA"
+  phase: "Initial Environment Validation"
+
+objective: >
+  Establish a functional CARLA simulation environment
+  that supports vehicle spawning and sensor integration
+  as the foundation for future autonomous vehicle
+  perception and decision-making development.
+
+# Current implementation scope
+current_scope:
+  - carla_environment_setup
+  - ego_vehicle_spawning
+  - camera_sensor_attachment
+  - camera_data_collection
+
+# Initial testing configuration
+simulation:
+  map: "Town10HD_Opt"
+  vehicle_blueprint: "vehicle.tesla.model3"
+
+# Sensor configuration
+sensors:
+  camera:
+    type: "sensor.camera.rgb"
+    enabled: true
+    resolution:
+      width: 1280
+      height: 720
+    fov: 90
+
+# Initial POC objectives
+tests:
+  - name: "environment_initialization"
+    objective: "Successfully connect to CARLA server"
+
+  - name: "vehicle_spawning"
+    objective: "Spawn an ego vehicle in the simulation"
+
+  - name: "camera_attachment"
+    objective: "Attach an RGB camera to the ego vehicle"
+
+  - name: "camera_data_collection"
+    objective: "Receive and access camera image data"
+
+# Future development (not yet implemented)
+future_scope:
+  - pedestrian_and_cyclist_scenarios
+  - object_detection
+  - object_classification
+  - class_aware_vehicle_response
+  - performance_evaluation
