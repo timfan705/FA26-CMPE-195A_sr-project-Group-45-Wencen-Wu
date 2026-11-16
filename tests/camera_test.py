@@ -1,15 +1,26 @@
 
 import carla
-import time
 import pygame
 import numpy as np
+import queue
 
 # Connect to CARLA
 client = carla.Client("localhost", 2000)
-client.set_timeout(10.0)
+client.set_timeout(30.0)
 
-world = client.get_world()
+world = client.load_world("Town01")
 blueprints = world.get_blueprint_library()
+print("Map:", world.get_map().name)
+
+# --- Synchronous mode (world + traffic manager) ---
+original_settings = world.get_settings()
+settings = world.get_settings()
+settings.synchronous_mode = True
+settings.fixed_delta_seconds = 0.05  # 20 FPS sim
+world.apply_settings(settings)
+
+traffic_manager = client.get_trafficmanager()
+traffic_manager.set_synchronous_mode(True)
 
 vehicle = None
 camera = None
@@ -26,7 +37,7 @@ try:
     if vehicle is None:
         raise RuntimeError("Could not find an available vehicle spawn point.")
 
-    vehicle.set_autopilot(True)
+    vehicle.set_autopilot(True, traffic_manager.get_port())
     print(f"Vehicle spawned: {vehicle.type_id}")
 
     # Configure RGB camera
@@ -37,16 +48,21 @@ try:
 
     # Attach camera to vehicle
     camera_transform = carla.Transform(
-        carla.Location(x=1.5, z=2.4)
+        carla.Location(x=1.8, z=1.3),
+        carla.Rotation(pitch=0)
     )
 
     camera = world.spawn_actor(
         camera_bp,
         camera_transform,
-        attach_to=vehicle
+        attach_to=vehicle,
+        attachment_type=carla.AttachmentType.Rigid
     )
 
     print("Camera attached successfully!")
+
+    image_queue = queue.Queue()
+    camera.listen(image_queue.put)
 
     # initialize Pygame display
 
@@ -56,22 +72,6 @@ try:
     pygame.display.set_caption("CARLA - Vehicle RGB Camera")
 
     clock = pygame.time.Clock()
-
-    # Store the latest camera frame
-    latest_frame = {"data": None}
-
-    # Camera callback: receive sensor data
-    def process_image(image):
-        latest_frame["data"] = (
-            image.raw_data,
-            image.width,
-            image.height
-        )
-
-    camera.listen(process_image)
-
-
-    # camera view to follow vehicle with spectator
 
     spectator = world.get_spectator()
 
@@ -84,55 +84,41 @@ try:
             if event.type == pygame.QUIT:
                 running = False
 
-        # Update spectator position
-        transform = vehicle.get_transform()
-        forward = transform.get_forward_vector()
-        location = transform.location
+        # Advance simulation exactly one step
+        world.tick()
 
-        spectator_location = carla.Location(
-            x=location.x - forward.x * 8,
-            y=location.y - forward.y * 8,
-            z=location.z + 4
-        )
-
-        spectator_rotation = carla.Rotation(
-            pitch=-15,
-            yaw=transform.rotation.yaw
-        )
-
+        # Spectator follows using the vehicle's own frame of reference
+        vt = vehicle.get_transform()
+        spectator_loc = vt.transform(carla.Location(x=-8, z=4))
         spectator.set_transform(
             carla.Transform(
-                spectator_location,
-                spectator_rotation
+                spectator_loc,
+                carla.Rotation(pitch=-15, yaw=vt.rotation.yaw)
             )
         )
-    
-    # seperate view to display rgb cam feed
 
-    frame = latest_frame["data"]
+        # Grab this tick's camera frame
+        try:
+            image = image_queue.get(timeout=2.0)
+        except queue.Empty:
+            continue
 
-    if frame is not None:
-        raw_data, width, height = frame
-
-        image = np.frombuffer( raw_data, dtype=np.uint8)
-
-        image = image.reshape((height, width, 4))
-
-        # Convert BGRA to RGB
-        rgb_image = image[:, :, :3][:, :, ::-1]
-
-        # Convert NumPy array to Pygame surface
-        surface = pygame.surfarray.make_surface(
-            np.transpose(rgb_image, (1, 0, 2))
-        )
-
+        arr = np.frombuffer(image.raw_data, dtype=np.uint8)
+        arr = arr.reshape((image.height, image.width, 4))
+        rgb = arr[:, :, :3][:, :, ::-1]  # BGRA -> RGB
+        surface = pygame.surfarray.make_surface(rgb.swapaxes(0, 1))
         screen.blit(surface, (0, 0))
         pygame.display.flip()
 
-    clock.tick(60)
+        clock.tick(60)
 
 
 finally:
+
+    # Restore async mode so the server doesn't stay frozen
+    world.apply_settings(original_settings)
+    traffic_manager.set_synchronous_mode(False)
+
     # Clean up
     if camera:
         camera.stop()
