@@ -8,7 +8,7 @@ Project goal is to have a developed simulation inside CARLA with a vehicle with 
 |------|--------|-------|
 | Timothy Fan | [@timfan705](https://github.com/timfan705) | timothy.fan@sjsu.edu |
 | Juan Tehuintle Temor | [@JTehuintle](https://github.com/JTehuintle) | juan.tehuintletemor@sjsu.edu |
-| Arnav Kumar | [@username](https://github.com/username) | arnav.n.kumar@sjsu.edu |
+| Arnav Kumar | [@AresIntrepid](https://github.com/username) | arnav.n.kumar@sjsu.edu |
 | Zahid Khan | [@username](https://github.com/zkhan-32) | zahid.khan@sjsu.edu |
 
 **Advisor:** Dr. Wencen Wu
