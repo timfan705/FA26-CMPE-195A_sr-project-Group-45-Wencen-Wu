@@ -74,6 +74,17 @@ def test_emergency_threshold():
 def test_avoid_requests_left_lane_change():
     cmd = compute_command(decision(Action.AVOID, target(25.0)), ego_speed=8.0)
     assert cmd.lane_change == "left"
+    assert cmd.target_speed == 8.0
+
+
+def test_avoid_from_standstill_still_moves():
+    cmd = compute_command(decision(Action.AVOID, target(25.0)), ego_speed=0.0)
+    assert cmd.target_speed == ControlConfig().avoid_min_speed
+
+
+def test_avoid_never_exceeds_cruise_speed():
+    cmd = compute_command(decision(Action.AVOID, target(25.0)), ego_speed=20.0)
+    assert cmd.target_speed == ControlConfig().cruise_speed
 
 
 # --- ActionFilter ---

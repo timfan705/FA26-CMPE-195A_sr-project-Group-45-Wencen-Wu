@@ -4,7 +4,7 @@
 Verify the ego vehicle detects a stationary vehicle blocking its lane and either changes lanes safely or stops behind it.
 
 ## Setup
-- **Map:** Town03, straight road with 2 lanes in the same direction (spawn points TBD)
+- **Map:** Town03_Opt, spawn point 46 (x=22.5, y=207.5, heading +x), 140 m of straight road with 2 lanes in the same direction
 - **Weather:** ClearNoon
 - **Ego vehicle:** Starts in the right lane, target speed 30 km/h (8.3 m/s)
 - **Actor:** 1 parked vehicle, 60 m ahead in the ego lane, speed 0

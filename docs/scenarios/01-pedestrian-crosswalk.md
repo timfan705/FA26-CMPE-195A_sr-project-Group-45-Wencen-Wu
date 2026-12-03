@@ -4,7 +4,8 @@
 Verify the ego vehicle detects a pedestrian entering a crosswalk and comes to a full stop with safe clearance.
 
 ## Setup
-- **Map:** Town10HD (spawn points TBD)
+- **Map:** Town10HD_Opt, spawn point 69 (x=-28.6, y=140.5, heading +x), curb lane with 95 m of straight road
+- **Map layers:** ParkedVehicles switched off. The parked cars on this street hide the waiting pedestrian until they step into the lane.
 - **Weather:** ClearNoon
 - **Ego vehicle:** Starts 50 m before the crosswalk, target speed 30 km/h (8.3 m/s)
 - **Actor:** 1 pedestrian on the curb at the crosswalk

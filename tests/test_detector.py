@@ -1,7 +1,59 @@
 from types import SimpleNamespace
 
-from perception.detector import boxes_to_box2d, carla_image_to_bgr
+from perception.detector import Box2D, boxes_to_box2d, carla_image_to_bgr, is_rider, merge_riders
 from src.detection import ObjectClass
+
+PERSON = ObjectClass.PEDESTRIAN
+BIKE = ObjectClass.CYCLIST
+CAR = ObjectClass.VEHICLE
+
+
+def test_is_rider_when_bicycle_is_under_person():
+    assert is_rider((100, 100, 140, 150), (105, 120, 135, 185))
+
+
+def test_is_rider_false_when_boxes_are_side_by_side():
+    assert not is_rider((100, 100, 140, 150), (200, 120, 230, 185))
+
+
+def test_is_rider_false_when_bicycle_is_above_person():
+    assert not is_rider((100, 100, 140, 200), (105, 60, 135, 110))
+
+
+def test_merge_riders_joins_person_and_weak_bicycle():
+    out = merge_riders([Box2D(PERSON, 0.7, (100, 100, 140, 150)), Box2D(BIKE, 0.2, (105, 120, 135, 185))], 0.4)
+    assert len(out) == 1
+    assert out[0].object_class == BIKE
+    assert out[0].confidence == 0.7
+    assert out[0].bbox == (100, 100, 140, 185)
+
+
+def test_merge_riders_keeps_lone_pedestrian():
+    out = merge_riders([Box2D(PERSON, 0.7, (100, 100, 140, 150))], 0.4)
+    assert [b.object_class for b in out] == [PERSON]
+
+
+def test_merge_riders_drops_weak_unpaired_boxes():
+    out = merge_riders([
+        Box2D(BIKE, 0.2, (105, 120, 135, 185)),     # weak bicycle, nobody on it
+        Box2D(PERSON, 0.3, (400, 100, 440, 150)),   # weak person
+        Box2D(CAR, 0.3, (600, 100, 700, 150)),      # weak car
+    ], 0.4)
+    assert out == []
+
+
+def test_merge_riders_keeps_confident_parked_bicycle_and_car():
+    out = merge_riders([Box2D(BIKE, 0.8, (105, 120, 135, 185)), Box2D(CAR, 0.9, (600, 100, 700, 150))], 0.4)
+    assert sorted(b.object_class.value for b in out) == ["cyclist", "vehicle"]
+
+
+def test_merge_riders_uses_each_bicycle_once():
+    out = merge_riders([
+        Box2D(PERSON, 0.9, (100, 100, 140, 150)),
+        Box2D(PERSON, 0.6, (102, 100, 142, 150)),
+        Box2D(BIKE, 0.5, (105, 120, 135, 185)),
+    ], 0.4)
+    assert sorted(b.object_class.value for b in out) == ["cyclist", "pedestrian"]
 
 
 def test_maps_coco_classes():

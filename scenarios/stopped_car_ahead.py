@@ -14,8 +14,8 @@ from scenarios.base import Scenario, ScenarioConfig
 class StoppedCarAhead(Scenario):
     config = ScenarioConfig(
         name="02-stopped-car-ahead",
-        town="Town03",
-        ego_spawn_index=0,          # TBD: pick with scenarios.find_spawns --left-lane
+        town="Town03_Opt",          # plain Town03 crashes the server at -quality-level=Low
+        ego_spawn_index=46,         # x=22.5 y=207.5 yaw=-0.1, 140 m straight, left lane (index is for the _Opt map)
         ego_target_speed=8.33,
         timeout_s=30.0,
     )
@@ -33,19 +33,30 @@ class StoppedCarAhead(Scenario):
         if self.block_left_lane:
             left = start.get_left_lane()
             self._blocker = self._spawn("vehicle.lincoln.mkz_2020", left.transform)
+            self._blocker_agent = None
 
     def tick(self, ego):
-        if self.block_left_lane and not self.started:
-            # local frame: x forward. Keeps pace with the ego's target speed.
-            self._blocker.enable_constant_velocity(carla.Vector3D(x=self.config.ego_target_speed, y=0.0, z=0.0))
+        if not self.block_left_lane:
+            return
+        if self._blocker_agent is None:
+            # Built here, not in setup(): in sync mode the blocker's location is only valid after a tick.
+            # It needs a real driver. With enable_constant_velocity it has no steering, so at the end
+            # of the straight it drove on into a pole.
+            from agents.navigation.basic_agent import BasicAgent  # only exists on the CARLA machine
+
+            self._blocker_agent = BasicAgent(self._blocker, target_speed=self.config.ego_target_speed * 3.6)
+            self._blocker_agent.ignore_vehicles(True)
+            self._blocker_agent.ignore_traffic_lights(True)
+            self._blocker_agent.ignore_stop_signs(True)
             self.started = True
+        self._blocker.apply_control(self._blocker_agent.run_step())
 
 
 class StoppedCarAdjacentBlocked(StoppedCarAhead):
     config = ScenarioConfig(
         name="02b-stopped-car-adjacent-blocked",
-        town="Town03",
-        ego_spawn_index=0,          # TBD: same spawn as 02
+        town="Town03_Opt",
+        ego_spawn_index=46,         # same spawn as 02
         ego_target_speed=8.33,
         timeout_s=40.0,
     )

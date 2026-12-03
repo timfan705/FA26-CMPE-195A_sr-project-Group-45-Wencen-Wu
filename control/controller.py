@@ -25,6 +25,7 @@ class ControlConfig:
     stop_buffer: float = 4.5           # m, ego half length (~2.4) + 2 m pedestrian clearance
     release_frames: int = 3            # frames a calmer action must hold before we relax
     avoid_confirm_frames: int = 3      # frames AVOID must hold before starting a lane change
+    avoid_min_speed: float = 4.0       # m/s, slowest speed commanded during a lane change
 
 
 @dataclass(frozen=True)
@@ -68,7 +69,10 @@ def compute_command(decision: Decision, ego_speed: float, cfg: ControlConfig = C
         emergency = t is not None and needs_emergency_brake(t.distance, ego_speed, cfg)
         return ControlCommand(a, 0.0, emergency_brake=emergency)
     if a == Action.AVOID:
-        return ControlCommand(a, min(ego_speed, cfg.cruise_speed), lane_change="left")
+        # Hold the current speed through the lane change, but never ask for less than
+        # avoid_min_speed: after stopping behind the obstacle, "current speed" is zero.
+        speed = min(cfg.cruise_speed, max(ego_speed, cfg.avoid_min_speed))
+        return ControlCommand(a, speed, lane_change="left")
     return ControlCommand(Action.CONTINUE, cfg.cruise_speed)
 
 

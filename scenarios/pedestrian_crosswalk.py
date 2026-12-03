@@ -14,11 +14,14 @@ from scenarios.base import Scenario, ScenarioConfig
 class PedestrianCrosswalk(Scenario):
     config = ScenarioConfig(
         name="01-pedestrian-crosswalk",
-        town="Town10HD",
-        ego_spawn_index=0,          # TBD: pick with scenarios.find_spawns
+        town="Town10HD_Opt",        # the map the server boots into
+        ego_spawn_index=69,         # x=-28.6 y=140.5 yaw=0.4, 95 m straight, curb lane (index is for the _Opt map)
         ego_target_speed=8.33,      # 30 km/h
         timeout_s=30.0,
     )
+    # This street has parked cars along the curb that hide the waiting pedestrian until they
+    # step into the lane. The spec has the pedestrian visible on the curb, so remove them.
+    hidden_map_layers = (carla.MapLayer.ParkedVehicles,)
     crossing_distance_m = 50.0      # crossing point ahead of the ego start
     curb_offset_m = 1.5             # how far past the lane edge the pedestrian waits
     trigger_distance_m = 25.0       # start walking when the ego is this close

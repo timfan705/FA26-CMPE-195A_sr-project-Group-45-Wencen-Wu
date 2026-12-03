@@ -66,7 +66,7 @@ def fuse(
     lidar_to_camera: np.ndarray,
     lidar_to_vehicle: np.ndarray,
     K: np.ndarray,
-    min_points: int = 5,
+    min_points: int = 3,
     shrink: float = 0.5,
 ) -> List[Detection]:
     """Attach distance and lateral offset to each box using LiDAR points.
