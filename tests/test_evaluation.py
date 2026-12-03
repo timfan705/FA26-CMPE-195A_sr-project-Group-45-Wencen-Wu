@@ -130,3 +130,43 @@ def test_recall_accumulates_over_frames():
         rc.add_frame(gt, [det(CAR, 20.0)] if i < 8 else [])
     assert rc.recall(CAR) == 0.8
     assert rc.frames == 10
+
+
+def test_logger_records_collision_details(tmp_path):
+    path = tmp_path / "collision.csv"
+
+    write_run(
+        path,
+        "01-pedestrian-crosswalk",
+        1,
+        [20.0, 8.0],
+        collide_at=1,
+    )
+
+    df = pd.read_csv(path, keep_default_na=False)
+
+    assert df["collision"].tolist() == [0, 1]
+    assert df["collision_with"].tolist() == ["", "walker.pedestrian.0001"]
+
+
+def test_recall_summary_includes_totals():
+    rc = RecallCounter()
+
+    rc.add_frame(
+        [
+            GroundTruthObject(PED, 15.0, 0.0),
+            GroundTruthObject(CAR, 20.0, 0.0),
+        ],
+        [
+            det(PED, 15.0),
+            det(CAR, 20.0),
+        ],
+    )
+
+    summary = rc.summary().set_index("class")
+
+    assert summary.loc[PED.value, "ground_truth"] == 1
+    assert summary.loc[CAR.value, "ground_truth"] == 1
+    assert summary.loc["all", "ground_truth"] == 2
+    assert summary.loc["all", "detected"] == 2
+    assert summary.loc["all", "recall"] == 1.0
