@@ -4,7 +4,8 @@
 Verify the ego vehicle detects a slower cyclist ahead and slows down to follow at a safe distance instead of driving at full speed.
 
 ## Setup
-- **Map:** Town03, single-lane road (spawn points TBD)
+- **Map:** Town03_Opt, spawn point 46 (x=22.5, y=207.5, heading +x), 140 m of straight road. This road has a second lane, but the cyclist rule never outputs `AVOID`, so the ego does not pass.
+- **Run length:** 24 s. At 4 m/s the cyclist reaches the end of the straight at 25 s, so the following phase is about 13 s, short of the 15 s in the pass criteria below. A longer straight is needed to test that criterion.
 - **Weather:** ClearNoon
 - **Ego vehicle:** Target speed 30 km/h (8.3 m/s)
 - **Actor:** 1 cyclist, 40 m ahead in the ego lane

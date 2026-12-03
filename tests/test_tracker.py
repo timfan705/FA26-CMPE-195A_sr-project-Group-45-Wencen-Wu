@@ -66,6 +66,54 @@ def test_different_class_not_matched():
     assert second[0].track_id != first[0].track_id
 
 
+def test_pedestrian_and_cyclist_share_a_track():
+    tr = Tracker(DT)
+    first = tr.update([make(20.0, cls=ObjectClass.PEDESTRIAN)], EGO)
+    second = tr.update([make(19.0, cls=ObjectClass.CYCLIST)], EGO)
+    assert second[0].track_id == first[0].track_id
+
+
+def test_cyclist_label_sticks_after_confirmation():
+    tr = Tracker(DT, cyclist_confirm_frames=2)
+    tr.update([make(20.0, cls=ObjectClass.PEDESTRIAN)], EGO)
+    one = tr.update([make(19.0, cls=ObjectClass.CYCLIST)], EGO)
+    two = tr.update([make(18.0, cls=ObjectClass.CYCLIST)], EGO)
+    later = tr.update([make(17.0, cls=ObjectClass.PEDESTRIAN)], EGO)  # bicycle missed this frame
+    assert [d[0].object_class for d in (one, two, later)] == [ObjectClass.CYCLIST] * 3
+
+
+def test_single_cyclist_frame_does_not_relabel_a_pedestrian():
+    tr = Tracker(DT, cyclist_confirm_frames=2)
+    tr.update([make(20.0, cls=ObjectClass.PEDESTRIAN)], EGO)
+    tr.update([make(19.0, cls=ObjectClass.CYCLIST)], EGO)
+    out = tr.update([make(18.0, cls=ObjectClass.PEDESTRIAN)], EGO)
+    assert out[0].object_class == ObjectClass.PEDESTRIAN
+
+
+def test_fast_person_becomes_cyclist():
+    # Gap unchanged while the ego does 10 m/s, so the 'person' is also doing 10 m/s
+    tr = Tracker(DT, fast_person_speed=2.5, fast_person_frames=5)
+    classes = [tr.update([make(30.0, cls=ObjectClass.PEDESTRIAN)], EGO)[0].object_class for _ in range(7)]
+    assert classes[:5] == [ObjectClass.PEDESTRIAN] * 5   # frame 1 has no speed yet, then 4 fast frames
+    assert classes[5:] == [ObjectClass.CYCLIST] * 2
+
+
+def test_standing_pedestrian_stays_pedestrian():
+    tr = Tracker(DT)
+    out = None
+    for i in range(20):
+        out = tr.update([make(30.0 - i * EGO * DT, cls=ObjectClass.PEDESTRIAN)], EGO)  # gap closes at ego speed
+    assert out[0].object_class == ObjectClass.PEDESTRIAN
+
+
+def test_fast_vehicle_is_not_relabeled():
+    tr = Tracker(DT)
+    out = None
+    for _ in range(10):
+        out = tr.update([make(30.0, cls=ObjectClass.VEHICLE)], EGO)
+    assert out[0].object_class == ObjectClass.VEHICLE
+
+
 def test_survives_short_miss():
     tr = Tracker(DT)
     first = tr.update([make(20.0)], EGO)

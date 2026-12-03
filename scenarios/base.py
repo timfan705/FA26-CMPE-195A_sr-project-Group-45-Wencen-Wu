@@ -48,6 +48,8 @@ def is_straight(waypoint, length_m: float = 100.0, step_m: float = 5.0, max_yaw_
 
 class Scenario:
     config: ScenarioConfig
+    # carla.MapLayer values to switch off before the run. Only layered (_Opt) maps support this.
+    hidden_map_layers: tuple = ()
 
     def __init__(self, world):
         self.world = world
