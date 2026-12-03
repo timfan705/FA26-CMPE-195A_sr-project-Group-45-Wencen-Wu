@@ -147,3 +147,26 @@ def test_logger_records_collision_details(tmp_path):
 
     assert df["collision"].tolist() == [0, 1]
     assert df["collision_with"].tolist() == ["", "walker.pedestrian.0001"]
+
+
+def test_recall_summary_includes_totals():
+    rc = RecallCounter()
+
+    rc.add_frame(
+        [
+            GroundTruthObject(PED, 15.0, 0.0),
+            GroundTruthObject(CAR, 20.0, 0.0),
+        ],
+        [
+            det(PED, 15.0),
+            det(CAR, 20.0),
+        ],
+    )
+
+    summary = rc.summary().set_index("class")
+
+    assert summary.loc[PED.value, "ground_truth"] == 1
+    assert summary.loc[CAR.value, "ground_truth"] == 1
+    assert summary.loc["all", "ground_truth"] == 2
+    assert summary.loc["all", "detected"] == 2
+    assert summary.loc["all", "recall"] == 1.0
