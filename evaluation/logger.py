@@ -15,20 +15,22 @@ FIELDS = [
     "frame",
     "time_s",
     "ego_speed",
-    "decision_action",     # raw action from the decision layer
-    "command_action",      # action after the control filter
+    "decision_action",
+    "command_action",
     "target_speed",
     "reason",
     "target_class",
-    "target_distance",     # perceived distance to the decision's target
-    "key_actor_distance",  # ground truth, ego center to the scenario's key actor center
-    "collision",           # 1 if a collision happened this tick
-    "collision_with",      # CARLA type_id of what we hit, e.g. walker.pedestrian.0001
-    "lane_invasion",       # 1 if a lane marking was crossed this tick
+    "target_distance",
+    "key_actor_distance",
+    "collision",
+    "collision_with",
+    "lane_invasion",
 ]
 
 
 class RunLogger:
+    """Write per-tick CSV data for one scenario run."""
+
     def __init__(self, path, scenario: str, run_id: int):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -50,6 +52,7 @@ class RunLogger:
         collision_with: Optional[str] = None,
         lane_invasion: bool = False,
     ):
+        """Append one simulation tick to the CSV file."""
         target = decision.target
         self._writer.writerow({
             "scenario": self.scenario,
@@ -63,13 +66,18 @@ class RunLogger:
             "reason": decision.reason,
             "target_class": target.object_class.value if target else "",
             "target_distance": round(target.distance, 3) if target else "",
-            "key_actor_distance": round(key_actor_distance, 3) if key_actor_distance is not None else "",
+            "key_actor_distance": (
+                round(key_actor_distance, 3)
+                if key_actor_distance is not None
+                else ""
+            ),
             "collision": int(collision_with is not None),
             "collision_with": collision_with or "",
             "lane_invasion": int(lane_invasion),
         })
 
     def close(self):
+        """Close the run log file."""
         self._file.close()
 
     def __enter__(self):
