@@ -40,8 +40,9 @@ class RunSummary:
     min_key_actor_distance: Optional[float]
     passed: bool
 
-
+    
 def summarize_run(df: pd.DataFrame, criteria: Optional[PassCriteria] = None) -> RunSummary:
+    """Summarize one scenario run using collision and distance criteria."""
     scenario = str(df["scenario"].iloc[0])
     criteria = criteria or SCENARIO_CRITERIA.get(scenario, PassCriteria())
 
