@@ -68,7 +68,7 @@ results/                                          ▼
 *Rules are a starting point and will be tuned during testing.*
 
 ## Demo
-Click to watch the Demo
+Click to watch 
 
 [![AutoBots demo video](https://img.youtube.com/vi/7ROOJZEkR0I/hqdefault.jpg)](https://www.youtube.com/watch?v=7ROOJZEkR0I)
 
