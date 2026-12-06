@@ -71,7 +71,7 @@ results/                                          ▼
 
 [![AutoBots demo video](https://img.youtube.com/vi/7ROOJZEkR0I/hqdefault.jpg)](https://www.youtube.com/watch?v=7ROOJZEkR0I)
 
-Watch the demo on YouTube: https://www.youtube.com/watch?v=7ROOJZEkR0I
+Click to watch the Demo
 
 ## Screenshots
 
