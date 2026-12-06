@@ -1,3 +1,18 @@
+r"""Summarize a folder of run CSVs.
+
+Usage (from repo root): python -m evaluation.report results\runs
+Prints per-run and per-scenario results and writes summary.csv in that folder.
+"""
+
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+import pandas as pd
+
+from evaluation.metrics import load_runs, summarize_run, summarize_scenarios
+
+
 def main() -> None:
     """Create a readable summary from scenario run CSV files."""
     if len(sys.argv) != 2:
@@ -28,3 +43,7 @@ def main() -> None:
     out = folder / "summary.csv"
     per_scenario.to_csv(out, index=False)
     print(f"\nSaved {out}")
+
+
+if __name__ == "__main__":
+    main()

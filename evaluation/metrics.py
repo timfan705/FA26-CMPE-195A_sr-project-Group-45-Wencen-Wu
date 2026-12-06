@@ -77,10 +77,28 @@ def summarize_scenarios(runs: List[RunSummary]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+RUN_LOG_COLUMNS = {"scenario", "run_id", "collision", "key_actor_distance"}  # what summarize_run reads
+
+
+def is_summary_file(name: str) -> bool:
+    """True for the files the report tools write: summary.csv and batch_summary.csv."""
+    return name.startswith("summary") or name.endswith("summary.csv")
+
+
 def load_runs(directory) -> List[pd.DataFrame]:
-    """Read every run CSV in a folder (skips summary files)."""
-    paths = sorted(p for p in Path(directory).glob("*.csv") if not p.name.startswith("summary"))
-    return [pd.read_csv(p) for p in paths]
+    """Read every run CSV in a folder.
+
+    Summary files are skipped, and so is any other CSV that is not a run log. The report tools
+    save their output into the same folder, so without this a second run reads its own output.
+    """
+    frames = []
+    for path in sorted(Path(directory).glob("*.csv")):
+        if is_summary_file(path.name):
+            continue
+        df = pd.read_csv(path)
+        if RUN_LOG_COLUMNS.issubset(df.columns):
+            frames.append(df)
+    return frames
 
 
 # ---------- Detection recall ----------
