@@ -1,36 +1,77 @@
-
-import carla
+import argparse
 import random
 import time
 
-client = carla.Client("localhost", 2000)
-client.set_timeout(10.0)
+import carla
 
-world = client.get_world()
 
-# Select a random vehicle
-blueprints = world.get_blueprint_library().filter("vehicle.*")
-vehicle_bp = random.choice(blueprints)
+def parse_args():
+    """Read optional vehicle-spawn settings from the command line."""
+    parser = argparse.ArgumentParser(
+        description="Spawn a random CARLA vehicle with autopilot."
+    )
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=1000.0,
+        help="How long the vehicle remains in the world, in seconds.",
+    )
+    parser.add_argument(
+        "--vehicle-filter",
+        default="vehicle.*",
+        help="CARLA blueprint filter for the vehicle.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="Optional random seed for repeatable vehicle and spawn selection.",
+    )
+    return parser.parse_args()
 
-# Select a spawn location
-spawn_points = world.get_map().get_spawn_points()
-spawn_point = random.choice(spawn_points)
 
-# Spawn vehicle
-vehicle = world.try_spawn_actor(vehicle_bp, spawn_point)
+def main():
+    """Connect to CARLA, spawn one vehicle, and enable autopilot."""
+    args = parse_args()
 
-if vehicle is None:
-    print("Could not spawn vehicle. Try again.")
-else:
+    if args.seed is not None:
+        random.seed(args.seed)
+
+    client = carla.Client("localhost", 2000)
+    client.set_timeout(10.0)
+
+    world = client.get_world()
+
+    blueprints = world.get_blueprint_library().filter(args.vehicle_filter)
+    if not blueprints:
+        raise SystemExit(
+            f"No vehicle blueprints matched: {args.vehicle_filter}"
+        )
+
+    spawn_points = world.get_map().get_spawn_points()
+    if not spawn_points:
+        raise SystemExit("No spawn points are available on this map.")
+
+    vehicle_bp = random.choice(blueprints)
+    spawn_point = random.choice(spawn_points)
+
+    vehicle = world.try_spawn_actor(vehicle_bp, spawn_point)
+
+    if vehicle is None:
+        print("Could not spawn vehicle. Try again.")
+        return
+
     print("Vehicle spawned:", vehicle.type_id)
 
-    # Enable autonomous driving
     vehicle.set_autopilot(True)
-
     print("Autopilot enabled!")
 
     try:
-        time.sleep(1000)
+        time.sleep(args.duration)
     finally:
-        vehicle.destroy()
+        if vehicle.is_alive:
+            vehicle.destroy()
         print("Vehicle removed.")
+
+
+if __name__ == "__main__":
+    main()
