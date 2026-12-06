@@ -33,6 +33,7 @@ from simulation.debug_view import draw_overlay, hud_lines
 from simulation.ground_truth import ground_truth_from_world, world_to_ego
 from simulation.sensors import CAMERA_MOUNT, LIDAR_MOUNT, SensorConfig, SensorRig, vehicle_speed
 from simulation.viewer import Viewer, average_fps
+from perception.fusion import (clean_lidar_points, fuse, intrinsics_from_camera, lidar_to_array, sensor_matrices, transform_points,)
 
 DT = 0.05  # seconds per tick (20 Hz)
 
@@ -115,7 +116,8 @@ def run_once(client, scenario_cls, run_id, detector, recall, out_dir, spectator=
                 speed = vehicle_speed(ego)
 
                 bgr = carla_image_to_bgr(image)
-                points = lidar_to_array(sweep)
+                #--- from the imported snippet in perception/fusion.py ---
+                points = clean_lidar_points(lidar_to_array(sweep), max_range=SensorConfig().lidar_range)
                 boxes = detector.detect(bgr)
                 detections = fuse(boxes, points, lidar_to_camera, lidar_to_vehicle, K)
                 detections = tracker.update(detections, speed)

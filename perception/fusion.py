@@ -107,6 +107,38 @@ def lidar_to_array(measurement) -> np.ndarray:
     data = np.frombuffer(measurement.raw_data, dtype=np.float32).reshape(-1, 4)
     return data[:, :3].copy()
 
+# ------ for future use, if we want to keep intensity values as well ------
+
+def lidar_to_array_with_intensity(measurement) -> np.ndarray:
+    """Convert CARLA LiDAR data to an (N, 4) array: x, y, z, intensity."""
+    data = np.frombuffer(
+        measurement.raw_data,
+        dtype=np.float32,
+    ).reshape(-1, 4)
+
+    return data.copy()
+
+# ------ Helps filter out invalid NaN or Infinite points, and optionally limit the range of points. ------
+
+def clean_lidar_points(
+    points: np.ndarray,
+    max_range: float | None = None,
+) -> np.ndarray:
+    """Remove invalid LiDAR points and optionally limit their range."""
+    points = np.asarray(points, dtype=np.float32)
+
+    if points.size == 0:
+        return np.empty((0, 3), dtype=np.float32)
+
+    points = points.reshape(-1, 3)
+    valid = np.isfinite(points).all(axis=1)
+
+    if max_range is not None:
+        distance = np.linalg.norm(points, axis=1)
+        valid &= distance <= max_range
+
+    return points[valid].copy()
+# ------
 
 def sensor_matrices(camera_mount, lidar_mount) -> Tuple[np.ndarray, np.ndarray]:
     """Fixed transforms from the carla.Transform used to attach each sensor to the ego.

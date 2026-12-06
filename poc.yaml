@@ -1,4 +1,3 @@
-
 # ==========================================
 # Proof of Concept - Initial CARLA Setup
 # ==========================================
@@ -20,6 +19,9 @@ current_scope:
   - ego_vehicle_spawning
   - camera_sensor_attachment
   - camera_data_collection
+  - lidar_sensor_attachment
+  - lidar_point_cloud_collection
+  - camera_lidar_sensor_synchronization
 
 # Initial testing configuration
 simulation:
@@ -35,6 +37,16 @@ sensors:
       width: 1280
       height: 720
     fov: 90
+
+  lidar:
+    type: "sensor.lidar.ray_cast"
+    enabled: true
+    channels: 64
+    range_meters: 50.0
+    points_per_second: 1300000
+    upper_fov_degrees: 2.0
+    lower_fov_degrees: -24.9
+    dropoff_general_rate: 0.0
 
 # Initial POC objectives
 tests:
