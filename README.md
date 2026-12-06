@@ -77,9 +77,12 @@ Click to watch
 
 | Feature | Screenshot |
 |---------|------------|
-| Sensor view (camera + LiDAR) | ![Screenshot](docs/images/sensors.png) |
-| Pedestrian crosswalk scenario | ![Screenshot](docs/images/pedestrian.png) |
-| Cyclist in lane scenario | ![Screenshot](docs/images/cyclist.png) |
+| Sensor view (camera + LiDAR) | ![Car view, ego camera with detections, and LiDAR top view](docs/images/sensors.jpg) |
+| Pedestrian crosswalk scenario | ![Ego stopped for a pedestrian crossing](docs/images/pedestrian.jpg) |
+| Stopped car ahead scenario | ![Ego changing lanes around a stopped car](docs/images/stopped-car.jpg) |
+| Cyclist in lane scenario | ![Ego following a cyclist at a safe gap](docs/images/cyclist.jpg) |
+
+Each screenshot is one frame from a live CARLA run: the car view (top left), the ego camera with detections and the planned path (bottom left), and the LiDAR top view (right).
 
 ---
 
