@@ -11,6 +11,7 @@ from perception.fusion import (
     project_to_image,
     shrink_bbox,
     transform_points,
+    clean_lidar_points,
 )
 from src.detection import ObjectClass
 
@@ -102,3 +103,27 @@ def test_fuse_ignores_background_points():
     points = np.vstack([cluster(15.0, 0.0), cluster(40.0, 0.0, n=3)])
     dets = fuse([box((380, 280, 420, 320))], points, I, I, K)
     assert abs(dets[0].distance - 15.0) < 0.1
+
+def test_clean_lidar_points_removes_nonfinite_values():
+    points = np.array([
+        [10.0, 0.0, 0.0],
+        [np.nan, 1.0, 0.0],
+        [np.inf, 0.0, 0.0],
+    ])
+
+    out = clean_lidar_points(points)
+
+    assert out.shape == (1, 3)
+    assert np.allclose(out[0], [10.0, 0.0, 0.0])
+
+
+def test_clean_lidar_points_applies_range_limit():
+    points = np.array([
+        [10.0, 0.0, 0.0],
+        [60.0, 0.0, 0.0],
+    ])
+
+    out = clean_lidar_points(points, max_range=50.0)
+
+    assert out.shape == (1, 3)
+    assert np.allclose(out[0], [10.0, 0.0, 0.0])
