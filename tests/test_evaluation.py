@@ -170,3 +170,52 @@ def test_recall_summary_includes_totals():
     assert summary.loc["all", "ground_truth"] == 2
     assert summary.loc["all", "detected"] == 2
     assert summary.loc["all", "recall"] == 1.0
+
+
+# --- Loading a runs folder ---
+
+def test_load_runs_skips_summary_files_and_other_csvs(tmp_path):
+    write_run(tmp_path / "01-pedestrian-crosswalk_run01.csv", "01-pedestrian-crosswalk", 1, [20.0, 8.0])
+    summary = pd.DataFrame({"scenario": ["01-pedestrian-crosswalk"], "runs": [1], "passes": [1]})
+    summary.to_csv(tmp_path / "summary.csv", index=False)          # written by evaluation.report
+    summary.to_csv(tmp_path / "batch_summary.csv", index=False)    # written by evaluation.batch_report
+    pd.DataFrame({"class": ["pedestrian"], "recall": [0.8]}).to_csv(tmp_path / "recall_01.csv", index=False)
+
+    runs = load_runs(tmp_path)
+
+    assert len(runs) == 1
+    assert runs[0]["scenario"].iloc[0] == "01-pedestrian-crosswalk"
+
+
+# --- Report script ---
+
+def test_report_runs_as_a_script(tmp_path, monkeypatch, capsys):
+    """python -m evaluation.report <folder> must print the tables and write summary.csv."""
+    import runpy
+    import sys
+
+    write_run(tmp_path / "b_run02.csv", "01-pedestrian-crosswalk", 2, [20.0, 8.0])
+    write_run(tmp_path / "a_run01.csv", "01-pedestrian-crosswalk", 1, [20.0, 9.0])
+    monkeypatch.setattr(sys, "argv", ["evaluation.report", str(tmp_path)])
+    monkeypatch.delitem(sys.modules, "evaluation.report", raising=False)
+
+    runpy.run_module("evaluation.report", run_name="__main__")
+
+    out = capsys.readouterr().out
+    assert "Per run:" in out and "Per scenario:" in out
+    saved = pd.read_csv(tmp_path / "summary.csv")
+    assert saved["runs"].tolist() == [2]
+    assert saved["passes"].tolist() == [2]
+
+
+def test_report_can_run_twice_on_the_same_folder(tmp_path, monkeypatch):
+    import runpy
+    import sys
+
+    write_run(tmp_path / "a_run01.csv", "01-pedestrian-crosswalk", 1, [20.0, 9.0])
+    monkeypatch.setattr(sys, "argv", ["evaluation.report", str(tmp_path)])
+    for _ in range(2):
+        monkeypatch.delitem(sys.modules, "evaluation.report", raising=False)
+        runpy.run_module("evaluation.report", run_name="__main__")
+
+    assert pd.read_csv(tmp_path / "summary.csv")["runs"].tolist() == [1]

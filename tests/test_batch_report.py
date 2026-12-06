@@ -58,6 +58,18 @@ def test_batch_report_detects_collision(tmp_path):
     assert not bool(row["meets_goal"])
 
 
+def test_batch_report_can_run_twice_on_the_same_folder(tmp_path):
+    """The report is saved into the runs folder, so the second run must not read it as a run log."""
+    write_run(tmp_path / "pedestrian.csv", "01-pedestrian-crosswalk", 1, [20.0, 8.0])
+
+    first = build_batch_report(tmp_path)
+    first.to_csv(tmp_path / "batch_summary.csv", index=False)   # what main() does by default
+    second = build_batch_report(tmp_path)
+
+    assert second["runs"].tolist() == [1]
+    assert second.equals(first)
+
+
 def test_batch_report_rejects_empty_folder(tmp_path):
     try:
         build_batch_report(tmp_path)
