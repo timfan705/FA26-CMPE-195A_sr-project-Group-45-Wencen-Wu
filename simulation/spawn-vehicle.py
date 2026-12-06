@@ -30,6 +30,17 @@ def parse_args():
         "--town",
         help="Optional CARLA town to load before spawning.",
     )
+    parser.add_argument(
+        "--host",
+        default="localhost",
+        help="CARLA server host.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=2000,
+        help="CARLA server port.",
+    )
     return parser.parse_args()
 
 
@@ -40,7 +51,7 @@ def main():
     if args.seed is not None:
         random.seed(args.seed)
 
-    client = carla.Client("localhost", 2000)
+    client = carla.Client(args.host, args.port)
     client.set_timeout(10.0)
 
     world = client.load_world(args.town) if args.town else client.get_world()
