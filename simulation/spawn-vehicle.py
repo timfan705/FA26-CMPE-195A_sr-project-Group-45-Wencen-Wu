@@ -26,6 +26,10 @@ def parse_args():
         type=int,
         help="Optional random seed for repeatable vehicle and spawn selection.",
     )
+    parser.add_argument(
+        "--town",
+        help="Optional CARLA town to load before spawning.",
+    )
     return parser.parse_args()
 
 
@@ -39,7 +43,7 @@ def main():
     client = carla.Client("localhost", 2000)
     client.set_timeout(10.0)
 
-    world = client.get_world()
+    world = client.load_world(args.town) if args.town else client.get_world()
 
     blueprints = world.get_blueprint_library().filter(args.vehicle_filter)
     if not blueprints:
