@@ -29,6 +29,58 @@ def test_out_of_range_ignored():
     assert decide([d]).action == Action.CONTINUE
 
 
+# --- Decision boundary cases ---
+
+def test_confidence_cutoff_is_inclusive():
+    at_cutoff = make(ObjectClass.PEDESTRIAN, confidence=0.5)
+    below_cutoff = make(ObjectClass.PEDESTRIAN, confidence=0.49)
+
+    assert decide([at_cutoff]).action == Action.STOP
+    assert decide([below_cutoff]).action == Action.CONTINUE
+
+
+def test_detection_range_cutoff_is_inclusive():
+    at_cutoff = make(ObjectClass.PEDESTRIAN, distance=30.0)
+    beyond_cutoff = make(ObjectClass.PEDESTRIAN, distance=30.01)
+
+    assert decide([at_cutoff]).action == Action.STOP
+    assert decide([beyond_cutoff]).action == Action.CONTINUE
+
+
+def test_pedestrian_clearance_boundaries():
+    stop_boundary = make(ObjectClass.PEDESTRIAN, lateral_offset=3.0)
+    yield_boundary = make(ObjectClass.PEDESTRIAN, lateral_offset=5.0)
+    outside_yield_zone = make(ObjectClass.PEDESTRIAN, lateral_offset=5.01)
+
+    assert decide([stop_boundary]).action == Action.STOP
+    assert decide([yield_boundary]).action == Action.YIELD
+    assert decide([outside_yield_zone]).action == Action.CONTINUE
+
+
+def test_cyclist_minimum_gap_boundary():
+    at_gap = make(ObjectClass.CYCLIST, distance=5.0, speed=4.0)
+    below_gap = make(ObjectClass.CYCLIST, distance=4.99, speed=4.0)
+
+    assert decide([at_gap]).action == Action.FOLLOW
+    assert decide([below_gap]).action == Action.BRAKE
+
+
+def test_stopped_vehicle_minimum_gap_boundary():
+    at_gap = make(ObjectClass.VEHICLE, distance=5.0, speed=0.0)
+    below_gap = make(ObjectClass.VEHICLE, distance=4.99, speed=0.0)
+
+    assert decide([at_gap], adjacent_lane_clear=True).action == Action.AVOID
+    assert decide([below_gap], adjacent_lane_clear=True).action == Action.STOP
+
+
+def test_moving_vehicle_minimum_gap_boundary():
+    at_gap = make(ObjectClass.VEHICLE, distance=5.0, speed=8.0)
+    below_gap = make(ObjectClass.VEHICLE, distance=4.99, speed=8.0)
+
+    assert decide([at_gap]).action == Action.FOLLOW
+    assert decide([below_gap]).action == Action.BRAKE
+
+
 # --- Scenario 01: Pedestrian crosswalk ---
 
 def test_pedestrian_in_path_stops():
